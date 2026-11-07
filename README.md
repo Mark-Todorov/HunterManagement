@@ -7,7 +7,7 @@ Pos-Project by Rupayan Saha and Mark Todorov
 
 ## Clone Project
 ```bash
-git clone https://github.com/<OWNER>/HunterManagement.git
+git clone https://github.com/Mark-Todorov/HunterManagement.git
 ```
 Or in IntelliJ: **File → New → Project from Version Control…** and paste the repository URL.
 

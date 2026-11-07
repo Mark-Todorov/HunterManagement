@@ -1,0 +1,26 @@
+package at.rupymark.huntermanagement.domain;
+
+import at.rupymark.huntermanagement.domain.richtypes.MonsterName;
+import at.rupymark.huntermanagement.persistance.converters.MonsterNameConverter;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Setter
+@Getter
+
+@Entity
+@Table(name = "monsters")
+public class Monster {
+
+    @Id @GeneratedValue
+    private Long Id;
+
+    @NotNull
+    @Convert(converter = MonsterNameConverter.class)
+    @Column(name = "monster_name", nullable = false, length = MonsterName.MAX_LENGHT)
+    private MonsterName name;
+}
