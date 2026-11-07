@@ -1,6 +1,7 @@
 package at.rupymark.huntermanagement.persistance;
 
 import at.rupymark.huntermanagement.domain.Monster;
+import at.rupymark.huntermanagement.domain.richtypes.MonsterDescription;
 import at.rupymark.huntermanagement.domain.richtypes.MonsterName;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
@@ -10,17 +11,20 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@DataJpaTest
+@DataJpaTest(showSql = false)
 class MonsterRepositoryTest {
 
     private @Autowired MonsterRepository repository;
 
     @Test
-    void canSaveAndReRead(){
-        var monster = Monster.builder().name(new MonsterName("Name 1")).build();
+    void canSaveAndReRead() {
+        var monster = Monster.builder()
+                .name(new MonsterName("Name 1"))
+                .description(new MonsterDescription("A small goblin"))
+                .build();
 
-        var saved = repository.save(monster);
-        var read = repository.findById(monster.getId());
+        var saved = repository.saveAndFlush(monster);   // flush → really INSERTs and validates
+        var read = repository.findById(saved.getId());
 
         assertThat(saved).isSameAs(monster);
         assertThat(saved.getId()).isNotNull();
@@ -29,7 +33,10 @@ class MonsterRepositoryTest {
 
     @Test
     void can_find_all_by_name_like() {
-        var monster = repository.save(Monster.builder().name(new MonsterName("Name 1")).build());
+        var monster = repository.save(Monster.builder()
+                .name(new MonsterName("Name 1"))
+                .description(new MonsterDescription("A small goblin"))
+                .build());
 
         var readLikes = repository.findAllByNameLike(new MonsterName("Name%"));
 
@@ -38,11 +45,12 @@ class MonsterRepositoryTest {
 
     @Test
     void cannot_save_with_null_name() {
-        var photo = Monster.builder().build();
+        var monster = Monster.builder()
+                .description(new MonsterDescription("A small goblin"))   // only the name is missing
+                .build();
 
-        assertThatThrownBy(() -> repository.saveAndFlush(photo))
+        assertThatThrownBy(() -> repository.saveAndFlush(monster))
                 .isInstanceOf(ConstraintViolationException.class);
     }
-
 
 }

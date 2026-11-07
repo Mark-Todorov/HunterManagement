@@ -1,6 +1,8 @@
 package at.rupymark.huntermanagement.domain;
 
+import at.rupymark.huntermanagement.domain.richtypes.MonsterDescription;
 import at.rupymark.huntermanagement.domain.richtypes.MonsterName;
+import at.rupymark.huntermanagement.persistance.converters.MonsterDescriptionConverter;
 import at.rupymark.huntermanagement.persistance.converters.MonsterNameConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -20,7 +22,10 @@ public class Monster {
     private Long Id;
 
     @NotNull
-    @Convert(converter = MonsterNameConverter.class)
     @Column(name = "monster_name", nullable = false, length = MonsterName.MAX_LENGHT)
     private MonsterName name;
+
+    @NotNull
+    @Column(name = "monster_description", nullable = false, length = MonsterDescription.MAX_LENGHT)
+    private MonsterDescription description;
 }

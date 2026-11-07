@@ -1,7 +1,7 @@
-package at.rupymark.huntermanagement.persistance;
+package at.rupymark.huntermanagement.domain.richtypes;
 
-import at.rupymark.huntermanagement.domain.richtypes.MonsterName;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
