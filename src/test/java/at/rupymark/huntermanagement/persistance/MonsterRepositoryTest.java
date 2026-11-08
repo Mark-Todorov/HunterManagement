@@ -1,6 +1,7 @@
 package at.rupymark.huntermanagement.persistance;
 
 import at.rupymark.huntermanagement.domain.Monster;
+import at.rupymark.huntermanagement.domain.enums.RankEnum;
 import at.rupymark.huntermanagement.domain.richtypes.MonsterDescription;
 import at.rupymark.huntermanagement.domain.richtypes.MonsterName;
 import jakarta.validation.ConstraintViolationException;
@@ -21,9 +22,10 @@ class MonsterRepositoryTest {
         var monster = Monster.builder()
                 .name(new MonsterName("Name 1"))
                 .description(new MonsterDescription("A small goblin"))
+                .rank(RankEnum.F)
                 .build();
 
-        var saved = repository.saveAndFlush(monster);   // flush → really INSERTs and validates
+        var saved = repository.saveAndFlush(monster);
         var read = repository.findById(saved.getId());
 
         assertThat(saved).isSameAs(monster);
@@ -36,6 +38,7 @@ class MonsterRepositoryTest {
         var monster = repository.save(Monster.builder()
                 .name(new MonsterName("Name 1"))
                 .description(new MonsterDescription("A small goblin"))
+                .rank(RankEnum.F)
                 .build());
 
         var readLikes = repository.findAllByNameLike(new MonsterName("Name%"));
@@ -46,11 +49,22 @@ class MonsterRepositoryTest {
     @Test
     void cannot_save_with_null_name() {
         var monster = Monster.builder()
-                .description(new MonsterDescription("A small goblin"))   // only the name is missing
+                .description(new MonsterDescription("A small goblin"))
+                .rank(RankEnum.F)
                 .build();
 
         assertThatThrownBy(() -> repository.saveAndFlush(monster))
                 .isInstanceOf(ConstraintViolationException.class);
     }
 
+    @Test
+    void cannot_save_with_null_rank() {
+        var monster = Monster.builder()
+                .name(new MonsterName("Name 1"))
+                .description(new MonsterDescription("A small goblin"))
+                .build();
+
+        assertThatThrownBy(() -> repository.saveAndFlush(monster))
+                .isInstanceOf(ConstraintViolationException.class);
+    }
 }

@@ -1,5 +1,6 @@
 package at.rupymark.huntermanagement.domain;
 
+import at.rupymark.huntermanagement.domain.enums.RankEnum;
 import at.rupymark.huntermanagement.domain.richtypes.MonsterDescription;
 import at.rupymark.huntermanagement.domain.richtypes.MonsterName;
 import at.rupymark.huntermanagement.persistance.converters.MonsterDescriptionConverter;
@@ -28,4 +29,10 @@ public class Monster {
     @NotNull
     @Column(name = "monster_description", nullable = false, length = MonsterDescription.MAX_LENGHT)
     private MonsterDescription description;
+
+    @NotNull
+    @Column(name = "monster_rank", nullable = false)
+    private RankEnum rank;
+
+
 }
