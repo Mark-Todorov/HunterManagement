@@ -1,10 +1,6 @@
 @startuml
 'https://plantuml.com/class-diagram
 
-remove <<RichType>>
-remove <<Entity>>
-remove <<ValueObject>>
-'remove <<Enumeration>>
 
 ' Entities
 abstract class Person <<Entity>> {
@@ -81,6 +77,7 @@ entity Item <<Entity>> {
     - category: ItemCategory {NN}
     - rank: Rank {NN}
     - marketValue: Money
+    - description: String {L[4096]}
 }
 
 entity Skill <<Entity>> {

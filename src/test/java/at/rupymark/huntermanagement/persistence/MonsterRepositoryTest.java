@@ -2,8 +2,8 @@ package at.rupymark.huntermanagement.persistence;
 
 import at.rupymark.huntermanagement.domain.Monster;
 import at.rupymark.huntermanagement.domain.enums.RankEnum;
-import at.rupymark.huntermanagement.domain.richtypes.MonsterDescription;
-import at.rupymark.huntermanagement.domain.richtypes.MonsterName;
+import at.rupymark.huntermanagement.domain.richtypes.common.Description;
+import at.rupymark.huntermanagement.domain.richtypes.common.Name;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,8 +20,8 @@ class MonsterRepositoryTest {
     @Test
     void canSaveAndReRead() {
         var monster = Monster.builder()
-                .name(new MonsterName("Name 1"))
-                .description(new MonsterDescription("A small goblin"))
+                .name(new Name("Name 1"))
+                .description(new Description("A small goblin"))
                 .rank(RankEnum.F)
                 .build();
 
@@ -36,12 +36,12 @@ class MonsterRepositoryTest {
     @Test
     void can_find_all_by_name_like() {
         var monster = repository.save(Monster.builder()
-                .name(new MonsterName("Name 1"))
-                .description(new MonsterDescription("A small goblin"))
+                .name(new Name("Name 1"))
+                .description(new Description("A small goblin"))
                 .rank(RankEnum.F)
                 .build());
 
-        var readLikes = repository.findAllByNameLike(new MonsterName("Name%"));
+        var readLikes = repository.findAllByNameLike(new Name("Name%"));
 
         assertThat(readLikes).containsExactly(monster);
     }
@@ -49,7 +49,7 @@ class MonsterRepositoryTest {
     @Test
     void cannot_save_with_null_name() {
         var monster = Monster.builder()
-                .description(new MonsterDescription("A small goblin"))
+                .description(new Description("A small goblin"))
                 .rank(RankEnum.F)
                 .build();
 
@@ -60,8 +60,8 @@ class MonsterRepositoryTest {
     @Test
     void cannot_save_with_null_rank() {
         var monster = Monster.builder()
-                .name(new MonsterName("Name 1"))
-                .description(new MonsterDescription("A small goblin"))
+                .name(new Name("Name 1"))
+                .description(new Description("A small goblin"))
                 .build();
 
         assertThatThrownBy(() -> repository.saveAndFlush(monster))
