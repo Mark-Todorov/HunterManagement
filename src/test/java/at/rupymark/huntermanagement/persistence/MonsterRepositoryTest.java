@@ -1,4 +1,4 @@
-package at.rupymark.huntermanagement.persistance;
+package at.rupymark.huntermanagement.persistence;
 
 import at.rupymark.huntermanagement.domain.Monster;
 import at.rupymark.huntermanagement.domain.enums.RankEnum;

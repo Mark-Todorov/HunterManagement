@@ -1,7 +1,7 @@
-package at.rupymark.huntermanagement.persistance.converters;
+package at.rupymark.huntermanagement.persistence.converters;
 
 import at.rupymark.huntermanagement.domain.enums.RankEnum;
-import at.rupymark.huntermanagement.persistance.exceptions.DataQualityException;
+import at.rupymark.huntermanagement.persistence.exceptions.DataQualityException;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

@@ -1,4 +1,4 @@
-package at.rupymark.huntermanagement.persistance.exceptions;
+package at.rupymark.huntermanagement.persistence.exceptions;
 
 public class DataQualityException extends RuntimeException {
     private DataQualityException(String message) {

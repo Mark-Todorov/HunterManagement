@@ -1,4 +1,4 @@
-package at.rupymark.huntermanagement.persistance.converters;
+package at.rupymark.huntermanagement.persistence.converters;
 
 import at.rupymark.huntermanagement.domain.richtypes.MonsterName;
 import jakarta.persistence.AttributeConverter;
