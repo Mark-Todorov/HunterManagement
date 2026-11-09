@@ -1,0 +1,301 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+remove <<RichType>>
+remove <<Entity>>
+remove <<ValueObject>>
+'remove <<Enumeration>>
+
+' Entities
+abstract class Person <<Entity>> {
+    - id: Long {PK}
+    - firstName: String {L[64]} {NN}
+    - lastName: String {L[64]} {NN}
+    - dateOfBirth: LocalDate {NN}
+    - email: Email {NN}
+    - phone: PhoneNumber
+    - address: Address
+}
+
+entity Hunter <<Entity>> {
+    - licenseNumber: LicenseNumber {NN}
+    - rank: Rank {NN}
+    - hunterClass: HunterClass {NN}
+    - status: HunterStatus {NN}
+    - guild: Guild
+    - skills: List<HunterSkill>
+    - items: List<HunterItem>
+}
+
+entity Official <<Entity>> {
+    - employeeNumber: String {L[16]} {NN}
+    - department: Department {NN}
+}
+
+entity Guild <<Entity>> {
+    - id: Long {PK}
+    - name: String {L[128]} {NN}
+    - rank: Rank {NN}
+    - headquarters: Address {NN}
+    - master: Hunter {NN}
+}
+
+entity Dungeon <<Entity>> {
+    - id: Long {PK}
+    - code: GateCode {NN}
+    - name: String {L[128]}
+    - rank: Rank {NN}
+    - gateType: GateType {NN}
+    - status: DungeonStatus {NN}
+    - location: GeoLocation {NN}
+    - spawns: List<MonsterSpawn>
+    - registeredBy: Official {NN}
+    - ownedBy: Guild
+}
+
+entity Monster <<Entity>> {
+    - id: Long {PK}
+    - name: String {L[128]} {NN}
+    - rank: Rank {NN}
+    - description: String {L[4096]}
+}
+
+entity Raid <<Entity>> {
+    - id: Long {PK}
+    - date: LocalDateTime {NN}
+    - status: RaidStatus {NN}
+    - minimumRank: Rank {NN}
+    - minimumMembers: Integer {NN}
+    - reward: Money
+    - target: Dungeon {NN}
+    - assignedGuild: Guild
+    - participants: List<Hunter>
+    - approvedBy: Official {NN}
+    - loot: List<LootDrop>
+    - report: String {L[4096]}
+}
+
+entity Item <<Entity>> {
+    - id: Long {PK}
+    - name: String {L[128]} {NN}
+    - category: ItemCategory {NN}
+    - rank: Rank {NN}
+    - marketValue: Money
+}
+
+entity Skill <<Entity>> {
+    - id: Long {PK}
+    - name: String {L[128]} {NN}
+    - category: SkillCategory {NN}
+    - rank: Rank {NN}
+    - description: String {L[4096]}
+}
+
+' Value Objects
+class MonsterSpawn <<(V, #bbeeff) ValueObject>> {
+    - monster: Monster {NN}
+    - count: Integer {NN}
+}
+
+class HunterItem <<(V, #bbeeff) ValueObject>> {
+    - item: Item {NN}
+    - quantity: Integer {NN}
+    - condition: ItemCondition {NN}
+    - acquiredOn: LocalDate
+}
+
+class HunterSkill <<(V, #bbeeff) ValueObject>> {
+    - skill: Skill {NN}
+    - mastery: SkillMastery {NN}
+    - acquiredOn: LocalDate
+}
+
+class LootDrop <<(V, #bbeeff) ValueObject>> {
+    - item: Item {NN}
+    - quantity: Integer {NN}
+}
+
+class GeoLocation <<(V, #bbeeff) ValueObject>> {
+    - longitude: Longitude {NN}
+    - latitude: Latitude {NN}
+}
+
+class Address <<(V, #bbeeff) ValueObject>> {
+    - street: String {L[128]} {NN}
+    - zipCode: String {L[24]} {NN}
+    - city: String {L[128]} {NN}
+    - country: String {L[64]} {NN}
+}
+
+' Rich Types
+class Email <<(R, #ffeebb) RichType>> {
+    - value: String {L[64]}
+}
+
+class PhoneNumber <<(R, #ffeebb) RichType>> {
+    - value: String {L[32]}
+}
+
+class LicenseNumber <<(R, #ffeebb) RichType>> {
+    - value: String {L[16]}
+}
+
+class GateCode <<(R, #ffeebb) RichType>> {
+    - value: String {L[16]}
+}
+
+class Money <<(R, #ffeebb) RichType>> {
+    - value: BigDecimal {Positive}
+}
+
+class Longitude <<(R, #ffeebb) RichType>> {
+    - value: Double {R[-180, 180]}
+}
+
+class Latitude <<(R, #ffeebb) RichType>> {
+    - value: Double {R[-90, 90]}
+}
+
+' Enums
+enum Rank <<Enumeration>> {
+    F
+    E
+    D
+    C
+    B
+    A
+    S
+}
+
+enum HunterClass <<Enumeration>> {
+    DPS
+    TANK
+    SUPPORT
+}
+
+enum HunterStatus <<Enumeration>> {
+    ACTIVE
+    INJURED
+    RETIRED
+    DECEASED
+}
+
+enum Department <<Enumeration>> {
+    REGISTRATION
+    GATE_SURVEILLANCE
+    RAID_COORDINATION
+}
+
+enum GateType <<Enumeration>> {
+    NORMAL
+    RED_GATE
+    DOUBLE_DUNGEON
+    MAZE
+}
+
+enum DungeonStatus <<Enumeration>> {
+    OPEN
+    CLOSED
+    CLEARED
+    BREAK
+}
+
+enum RaidStatus <<Enumeration>> {
+    PLANNED
+    IN_PROGRESS
+    COMPLETED
+    FAILED
+}
+
+enum ItemCategory <<Enumeration>> {
+    WEAPON
+    ARMOR
+    CONSUMABLE
+    MAGIC_STONE
+}
+
+enum SkillCategory <<Enumeration>> {
+    ATTACK
+    DEFENSE
+    BUFF
+    HEALING
+}
+
+enum ItemCondition <<Enumeration>> {
+    NEW
+    USED
+    DAMAGED
+    BROKEN
+}
+
+enum SkillMastery <<Enumeration>> {
+    NOVICE
+    ADVANCED
+    EXPERT
+    MASTER
+}
+
+' Relations
+
+' Inheritance
+Person <|-up- Hunter : is a
+Person <|-down- Official : is a
+
+' *-- = Composition
+Raid *-right- LootDrop : has
+LootDrop -up-> Item : references
+Dungeon *-right- MonsterSpawn : has
+MonsterSpawn -right-> Monster : references
+Hunter *-right- HunterSkill : has
+HunterSkill -right-> Skill : references
+Hunter *-right- HunterItem : has
+HunterItem -right-> Item : references
+
+' References (entities)
+Hunter -left-> Guild : references
+Guild -right-> Hunter : references
+Raid -up-> Hunter : references
+Raid -up-> Guild : references
+Raid -down-> Dungeon : references
+Raid -down-> Official : references
+Dungeon -left-> Official : references
+Dungeon -up-> Guild : references
+
+' Value Objects
+Person -left-> Address : has
+Guild -down-> Address : has
+Dungeon -down-> GeoLocation : has
+
+' Rich Types
+Person --> Email : has
+Person --> PhoneNumber : has
+Hunter --> LicenseNumber : has
+Dungeon --> GateCode : has
+Raid --> Money : has
+Item --> Money : has
+GeoLocation --> Longitude : has
+GeoLocation --> Latitude : has
+
+' Enumerations
+Hunter --> HunterClass : uses
+Hunter --> HunterStatus : uses
+Official --> Department : uses
+Raid --> RaidStatus : uses
+Dungeon --> DungeonStatus : uses
+Dungeon --> GateType : uses
+Item --> ItemCategory : uses
+Skill --> SkillCategory : uses
+HunterItem --> ItemCondition : uses
+HunterSkill --> SkillMastery : uses
+Hunter --> Rank : uses
+Guild --> Rank : uses
+Raid --> Rank : uses
+Item --> Rank : uses
+Skill --> Rank : uses
+Dungeon --> Rank : uses
+Monster --> Rank : uses
+
+' Layout only (invisible)
+Person -right- Raid
+Skill -right- HunterItem
+@enduml
