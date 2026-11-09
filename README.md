@@ -43,3 +43,45 @@ git add .         # We shouldnt do it but yeah: "If you use git add ., I will fi
 git commit -m "Short description "
 git push          #THINK twice before pushing, make sure everything is nice and correct
 ```
+
+
+## Progress
+
+### Done
+**Setup**
+- [x] Spring Boot, JPA/Hibernate, H2, Lombok, Validation (Maven)
+- [x] H2 pinned to `2.3.232` (2.4.240 breaks the enum check constraints)
+
+**Entities**
+- [x] `Monster` (name, description, rank) + `MonsterRepository` + repository tests
+
+**Rich types**
+- [x] `MonsterName` + converter + tests
+- [x] `MonsterDescription` + converter + tests
+
+**Enums** (stored as a single character via `@Converter(autoApply = true)`, no `@Enumerated`)
+- [x] `RankEnum` (F, E, D, C, B, A, S) + converter + tests, used in `Monster`
+- [x] `HunterClassEnum` (DPS=D, TANK=T, SUPPORT=S) + converter + tests
+- [x] `HunterStatusEnum` (ACTIVE=A, INJURED=I, RETIRED=R, DECEASED=D) + converter + tests
+- [x] `DepartmentEnum` (REGISTRATION=R, GATE_SURVEILLANCE=G, RAID_COORDINATION=C) + converter + tests
+- [x] `RaidStatusEnum` (PLANNED=P, IN_PROGRESS=I, COMPLETED=C, FAILED=F) + converter + tests
+- [x] `DataQualityException` with factory method `forUnknownEnumValue`
+
+### Backlog
+**Entities**
+- [ ] `Hunter` entity + repository + tests
+- [ ] `Raid` entity + repository + tests
+
+**Enums**
+- [ ] Use `HunterClassEnum` in an entity
+- [ ] Use `HunterStatusEnum` in an entity
+- [ ] Use `DepartmentEnum` in an entity
+- [ ] Use `RaidStatusEnum` in an entity
+- [ ] Converter tests: cover all values + null + unknown value (`DataQualityException`)
+
+**Cleanup**
+- [ ] `Monster`: rename `Id` to `id`
+- [ ] Rename `MAX_LENGHT` to `MAX_LENGTH`
+- [ ] Rename package `persistance` to `persistence`
+- [ ] Remove unused imports (Ctrl+Alt+O)
+- [ ] Rename test methods `can_converter_to_...` to `can_convert_to_...`
