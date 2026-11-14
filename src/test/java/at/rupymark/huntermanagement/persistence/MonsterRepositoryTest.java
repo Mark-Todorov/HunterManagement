@@ -1,7 +1,9 @@
 package at.rupymark.huntermanagement.persistence;
 
 import at.rupymark.huntermanagement.domain.Monster;
+import at.rupymark.huntermanagement.domain.Skill;
 import at.rupymark.huntermanagement.domain.enums.RankEnum;
+import at.rupymark.huntermanagement.domain.enums.SkillCategoryEnum;
 import at.rupymark.huntermanagement.domain.richtypes.common.Description;
 import at.rupymark.huntermanagement.domain.richtypes.common.Name;
 import jakarta.validation.ConstraintViolationException;
@@ -66,5 +68,18 @@ class MonsterRepositoryTest {
 
         assertThatThrownBy(() -> repository.saveAndFlush(monster))
                 .isInstanceOf(ConstraintViolationException.class);
+    }
+
+    @Test
+    void can_save_with_null_description() {
+        var monster = Monster.builder()
+                .name(new Name("Name 1"))
+                .rank(RankEnum.F)
+                .build();
+
+        var saved = repository.saveAndFlush(monster);
+
+        assertThat(saved.getId()).isNotNull();
+        assertThat(saved.getDescription()).isNull();
     }
 }

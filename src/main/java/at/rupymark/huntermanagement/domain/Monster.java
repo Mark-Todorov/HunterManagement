@@ -24,8 +24,7 @@ public class Monster {
     @Column(name = "monster_name", nullable = false, length = Name.MAX_LENGTH)
     private Name name;
 
-    @NotNull
-    @Column(name = "monster_description", nullable = false, length = Description.MAX_LENGTH)
+    @Column(name = "monster_description", nullable = true, length = Description.MAX_LENGTH)
     private Description description;
 
     @NotNull
