@@ -43,7 +43,69 @@ git add .         # We shouldnt do it but yeah: "If you use git add ., I will fi
 git commit -m "Short description "
 git push          #THINK twice before pushing, make sure everything is nice and correct
 ```
+## How to implement … (workflow cheat sheet)
 
+General rules for everything below:
+- Test folders mirror the main folders (same package).
+- Use a column name that is not an SQL keyword (e.g. `skill_rank`, not `rank`).
+- After every new type/field: run **all** tests and read the generated `create table …` (set `showSql = true` once).
+- Create new classes as **new files**. Shift+F6 *renames* everywhere, it does not copy.
+
+### 1. Enum (stored as one character)
+| Step | What | Example |
+|---|---|---|
+| 1 | Enum in `domain/enums/` | `RankEnum.java`, `SkillCategoryEnum.java` |
+| 2 | Converter in `persistence/converters/`: `@Converter(autoApply = true)`, `AttributeConverter<XEnum, Character>`, switch with `case null -> null`, lowercase accepted, `default -> throw DataQualityException.forUnknownEnumValue(...)` | `RankEnumConverter.java`, `SkillCategoryEnumConverter.java` |
+| 3 | Converter test in `test/.../persistence/converters/` | `RankEnumConverterTest.java`, `SkillCategoryEnumConverterTest.java` |
+| 4 | Field in the entity: `@NotNull` + `@Column(name = "...", nullable = false)`, **no `@Enumerated`** | `Skill.java` (`category`, `rank`), `Monster.java` (`rank`) |
+| 5 | Add the value to every builder in the repository test + a `cannot_save_with_null_...` test | `SkillRepositoryTest.java` |
+| ✔ | Log shows `char(1) ... check (... in ('A','B',...))` | |
+
+Never use ORDINAL (reordering breaks data) or STRING (wastes space).
+
+### 2. Rich type (one value with rules)
+| Step | What | Example |
+|---|---|---|
+| 1 | Record in `domain/richtypes/<common or entity>/`: `record X(String value) implements SingleValue<String>`, `MAX_LENGTH` constant, `value = ensureWithinMaxLength(value, MAX_LENGTH);` | `Name.java`, `Description.java`, `FirstName.java` |
+| 2 | Rich-type test: valid, null, blank, too long (`MAX_LENGTH + 1`) | `NameTest.java`, `DescriptionTest.java`, `FirstNameTest.java` |
+| 3 | Converter (one-liner): `@Converter(autoApply = true)`, `extends AbstractSingleValueConverter<X, String>`, `super(X::new)`. **Exactly one converter per type.** No converter test needed (covered by `AbstractSingleValueConverterTest.java`) | `NameConverter.java`, `DescriptionConverter.java` |
+| 4 | Field in the entity: `@Column(name = "...", length = X.MAX_LENGTH)`, plus `@NotNull` + `nullable = false` if required. **Never forget `length`**, or you get `varchar(255)` | `Skill.java` (`name`, `description`) |
+| 5 | Repository test: add to builders + `cannot_save_with_null_...` (required) or `can_save_with_null_...` (optional) | `SkillRepositoryTest.java` |
+
+Checks live in `foundation/Ensurer.java`. If you need a new kind of check (e.g. a number range), add it there once and test it.
+Reuse a rich type if the rules are identical (e.g. `Name` for Monster and Skill). Create separate ones if the meaning differs (e.g. `FirstName` / `LastName`, so they can't be mixed up).
+
+### 3. Entity
+| Step | What | Example |
+|---|---|---|
+| 1 | Class in `domain/`: `@NoArgsConstructor @AllArgsConstructor @Builder @Setter @Getter`, `@Entity`, `@Table(name = "plural_name")`, `@Id @GeneratedValue private Long id;` | `Skill.java`, `Monster.java` |
+| 2 | Add attributes using sections 1, 2 and 4 | `Skill.java` |
+| 3 | Repository in `persistence/`: `@Repository interface XRepository extends JpaRepository<X, Long>` | `SkillRepository.java` |
+| 4 | Finder methods use the **exact field name**: `findAllBy<FieldName>Like(...)`. A wrong name makes Spring fail at startup and turns **all** repository tests red | `SkillRepository.java`, `PersonRepository.java` (`findAllByFirstNameLike`) |
+| 5 | Repository test in `test/.../persistence/` with `@DataJpaTest(showSql = false)`: `canSaveAndReRead` (use `saveAndFlush`), one `cannot_save_with_null_...` per required field, one `can_save_with_null_...` per optional field, one test per finder | `SkillRepositoryTest.java` |
+| 6 | Update the UML + the Progress section in this README | `HunterManagment.puml` |
+
+### 4. Value object (several values that belong together, no ID)
+*No example in the project yet. The first one will be `Address` on `Person`.*
+
+**a) A single value object, embedded in the entity's table**
+| Step | What |
+|---|---|
+| 1 | Rich types for its parts (section 2), each with converter + test (e.g. `Street`, `ZipCode`, `City`, `Country` in `domain/richtypes/address/`) |
+| 2 | Record in `domain/valueobjects/` with `@Embeddable`. Put `@Column(name = "...", length = X.MAX_LENGTH)` on each component. Constructor: `ensureNotNull(...)` for every required part |
+| 3 | If the value object itself is optional in the entity, **don't** put `nullable = false` on its columns (the constructor guarantees completeness instead) |
+| 4 | Value-object test in `test/.../domain/valueobjects/`: valid construction + a null part fails |
+| 5 | Field in the entity: `private Address address;` (`@NotNull` only if required) |
+| 6 | Repository test: add to the builder + `can_save_without_...` or `cannot_save_with_null_...` |
+| ✔ | Log shows the parts as extra columns of the entity's table |
+
+**b) A list of value objects pointing to another entity** (e.g. `HunterSkill` → `Skill`)
+| Step | What |
+|---|---|
+| 1 | `@Embeddable` record. The entity reference gets `@ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)` + `@JoinColumn(foreignKey = @ForeignKey(name = "FK_<table>_2_<other>"))` + `@NotNull`. **Never `CascadeType.ALL`** (it includes delete) |
+| 2 | Field in the owning entity: `@Builder.Default` + `@ElementCollection` + `@CollectionTable(name = "...", foreignKey = @ForeignKey(name = "FK_..."))` + `@OrderColumn(name = "position")` (if ordered) + `List<@Valid X> xs = new ArrayList<>(n)`. **Without `@Builder.Default` the builder sets the list to null** |
+| 3 | Convenience methods `addX(...)` that return `this` |
+| 4 | Repository test: save with elements, re-read, check the log for the separate table, **named** foreign keys (unnamed ones cost points!) and `NOT NULL` on the reference |
 
 ## Progress
 
