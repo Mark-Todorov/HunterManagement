@@ -128,6 +128,7 @@ Reuse a rich type if the rules are identical (e.g. `Name` for Monster and Skill)
 - [x] `DepartmentEnum` (REGISTRATION=R, GATE_SURVEILLANCE=G, RAID_COORDINATION=C) + converter + tests
 - [x] `RaidStatusEnum` (PLANNED=P, IN_PROGRESS=I, COMPLETED=C, FAILED=F) + converter + tests
 - [x] `DataQualityException` with factory method `forUnknownEnumValue`
+- [x] Converter tests cover all values (upper + lowercase) + null + unknown value (`DataQualityException`)
 
 ### Backlog
 **Entities**
@@ -139,4 +140,3 @@ Reuse a rich type if the rules are identical (e.g. `Name` for Monster and Skill)
 - [ ] Use `HunterStatusEnum` in an entity
 - [ ] Use `DepartmentEnum` in an entity
 - [ ] Use `RaidStatusEnum` in an entity
-- [ ] Converter tests: cover all values + null + unknown value (`DataQualityException`)
