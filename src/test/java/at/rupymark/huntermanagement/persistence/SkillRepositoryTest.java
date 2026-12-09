@@ -1,13 +1,10 @@
 package at.rupymark.huntermanagement.persistence;
 
-import at.rupymark.huntermanagement.domain.Person;
 import at.rupymark.huntermanagement.domain.Skill;
 import at.rupymark.huntermanagement.domain.enums.RankEnum;
 import at.rupymark.huntermanagement.domain.enums.SkillCategoryEnum;
 import at.rupymark.huntermanagement.domain.richtypes.common.Description;
 import at.rupymark.huntermanagement.domain.richtypes.common.Name;
-import at.rupymark.huntermanagement.domain.richtypes.person.FirstName;
-import at.rupymark.huntermanagement.domain.richtypes.person.LastName;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
