@@ -120,6 +120,7 @@ Reuse a rich type if the rules are identical (e.g. `Name` for Monster and Skill)
 **Rich types**
 - [x] `MonsterName` + converter + tests
 - [x] `MonsterDescription` + converter + tests
+- [x] `Money` (BigDecimal, must be positive) + converter + tests, new check `ensurePositive` in `Ensurer` + tests
 
 **Enums** (stored as a single character via `@Converter(autoApply = true)`, no `@Enumerated`)
 - [x] `RankEnum` (F, E, D, C, B, A, S) + converter + tests, used in `Monster`

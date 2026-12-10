@@ -1,5 +1,7 @@
 package at.rupymark.huntermanagement.foundation;
 
+import java.math.BigDecimal;
+
 public final class Ensurer {
     public Ensurer() {
     }
@@ -24,6 +26,15 @@ public final class Ensurer {
         if (value.length() > maxLength) {
             var msg = "Received a String value '%s', which was longer than the max length of %d!"
                     .formatted(value, maxLength);
+            throw new IllegalArgumentException(msg);
+        }
+        return value;
+    }
+
+    public static BigDecimal ensurePositive(BigDecimal value) {
+        ensureNotNull(value);
+        if (value.signum() <= 0) {
+            var msg = "Received a value '%s', which was not positive!".formatted(value);
             throw new IllegalArgumentException(msg);
         }
         return value;
