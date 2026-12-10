@@ -39,4 +39,13 @@ public final class Ensurer {
         }
         return value;
     }
+
+    public static Double ensureWithinRange(Double value, double min, double max) {
+        ensureNotNull(value);
+        if (value < min || value > max) {
+            var msg = "Received a value '%s', which was not within the range [%s, %s]!".formatted(value, min, max);
+            throw new IllegalArgumentException(msg);
+        }
+        return value;
+    }
 }
