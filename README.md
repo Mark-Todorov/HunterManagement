@@ -130,6 +130,8 @@ Reuse a rich type if the rules are identical (e.g. `Name` for Monster and Skill)
 - [x] `ItemCategoryEnum` (WEAPON=W, ARMOR=A, CONSUMABLE=C, MAGIC_STONE=M) + converter + tests
 - [x] `ItemConditionEnum` (NEW=N, USED=U, DAMAGED=D, BROKEN=B) + converter + tests
 - [x] `SkillMasteryEnum` (NOVICE=N, ADVANCED=A, EXPERT=E, MASTER=M) + converter + tests
+- [x] `GateTypeEnum` (NORMAL=N, RED_GATE=R, DOUBLE_DUNGEON=D, MAZE=M) + converter + tests
+- [x] `DungeonStatusEnum` (OPEN=O, CLOSED=C, CLEARED=L, BREAK=B) + converter + tests (CLEARED=L because C is already CLOSED)
 - [x] `DataQualityException` with factory method `forUnknownEnumValue`
 - [x] Converter tests cover all values (upper + lowercase) + null + unknown value (`DataQualityException`)
 
