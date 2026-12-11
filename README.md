@@ -86,7 +86,7 @@ Reuse a rich type if the rules are identical (e.g. `Name` for Monster and Skill)
 | 6 | Update the UML + the Progress section in this README | `HunterManagment.puml` |
 
 ### 4. Value object (several values that belong together, no ID)
-*No example in the project yet. The first one will be `Address` on `Person`.*
+*First example: `GeoLocation` (`domain/valueobjects/GeoLocation.java`), will be used by `Dungeon`.*
 
 **a) A single value object, embedded in the entity's table**
 | Step | What |
@@ -137,10 +137,14 @@ Reuse a rich type if the rules are identical (e.g. `Name` for Monster and Skill)
 - [x] `DataQualityException` with factory method `forUnknownEnumValue`
 - [x] Converter tests cover all values (upper + lowercase) + null + unknown value (`DataQualityException`)
 
+**Value objects**
+- [x] `GeoLocation` (longitude, latitude) as `@Embeddable` record + tests
+
 ### Backlog
 **Entities**
 - [ ] `Hunter` entity + repository + tests
 - [ ] `Raid` entity + repository + tests
+- [ ] `Dungeon` entity + repository + tests (use `GeoLocation`, `GateTypeEnum`, `DungeonStatusEnum`)
 
 **Enums**
 - [ ] Use `HunterClassEnum` in an entity
